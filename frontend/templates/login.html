@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --secondary-green: #388e3c;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    body {
+        background-color: #fdfdfd;
+    }
+
+    .login-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .login-container {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        max-width: 1000px;
+        width: 100%;
+        border: 1px solid rgba(76, 175, 80, 0.1);
+        position: relative;
+    }
+
+    /* Left Side: Form */
+    .login-form-side {
+        flex: 1;
+        padding: 50px;
+        z-index: 2;
+        background: white;
+    }
+
+    /* Right Side: Image with Doctor */
+    .login-image-side {
+        flex: 1.2;
+        background: linear-gradient(135deg, #f1f8f1 0%, #e8f5e9 100%);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .doctor-img {
+        max-width: 90%;
+        height: auto;
+        z-index: 2;
+    }
+
+    .city-bg {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        opacity: 0.1;
+        z-index: 1;
+    }
+
+    .welcome-text {
+        font-weight: 800;
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: var(--text-dark);
+    }
+    .welcome-text span {
+        color: var(--primary-green);
+    }
+
+    .sub-text {
+        color: var(--text-muted);
+        margin-bottom: 35px;
+        font-size: 1.1rem;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #444;
+        margin-bottom: 8px;
+    }
+
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .form-control-custom {
+        width: 100%;
+        padding: 14px 20px;
+        border-radius: 15px;
+        border: 1.5px solid #eee;
+        background: #fcfcfc;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+        background: white;
+        outline: none;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaa;
+    }
+
+    .forgot-link {
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: block;
+        text-align: right;
+        margin-top: -15px;
+        margin-bottom: 30px;
+    }
+
+    .login-btn {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 16px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.15rem;
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.25);
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+    .login-btn:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(76, 175, 80, 0.35);
+    }
+
+    .signup-text {
+        text-align: center;
+        margin-top: 25px;
+        font-weight: 600;
+        color: #666;
+    }
+
+    .signup-text a {
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    @media (max-width: 992px) {
+        .login-image-side {
+            display: none;
+        }
+        .login-container {
+            max-width: 500px;
+        }
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-container">
+        <!-- Form Side -->
+        <div class="login-form-side">
+            <h1 class="welcome-text">Welcome back to <span>Ojas Vitlas</span></h1>
+            <p class="sub-text">Log in to access your prescriptions and orders</p>
+
+            {% if messages %}
+            <div class="alert alert-danger border-0 rounded-4 mb-4">
+                {% for message in messages %}
+                {{ message }}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Email or Mobile Number</label>
+                    <div class="input-group-custom">
+                        <input type="text" name="username" class="form-control-custom" placeholder="Enter your email or phone" required>
+                        <i class="fas fa-shield-alt input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-group-custom">
+                        <input type="password" name="password" class="form-control-custom" placeholder="••••••••" required>
+                        <i class="fas fa-eye-slash input-icon"></i>
+                    </div>
+                </div>
+
+                <a href="#" class="forgot-link">Forgot Password?</a>
+
+                <button type="submit" class="login-btn">Log In</button>
+            </form>
+
+            <p class="signup-text">Don't have an account? <a href="/signup/">Sign Up</a></p>
+        </div>
+
+        <!-- Image Side -->
+        <div class="login-image-side">
+            <img src="https://img.freepik.com/free-vector/doctor-character-background_1270-84.jpg" class="doctor-img" alt="Doctor">
+            <!-- You can replace the above URL with your own local doctor illustration -->
+        </div>
+    </div>
+</div>
+{% endblock %}

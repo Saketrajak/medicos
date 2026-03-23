@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --sidebar-bg: #1e293b;
+        --card-bg: #ffffff;
+        --text-dark: #0f172a;
+        --text-muted: #64748b;
+    }
+
+    body {
+        background-color: #f8fafc;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        min-height: 90vh;
+        margin-top: -1.5rem;
+    }
+
+    /* Sidebar */
+    .admin-sidebar {
+        width: 260px;
+        background: var(--sidebar-bg);
+        color: white;
+        padding: 30px 0;
+        border-radius: 20px 0 0 20px;
+    }
+    .sidebar-link {
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        border-left: 4px solid var(--primary-green);
+    }
+
+    /* Main Content */
+    .admin-content {
+        flex: 1;
+        padding: 40px;
+        background: white;
+        border-radius: 0 20px 20px 0;
+    }
+
+    /* Order Card */
+    .admin-order-card {
+        background: white;
+        border: 1px solid #f1f5f9;
+        border-radius: 24px;
+        padding: 25px;
+        margin-bottom: 20px;
+        transition: transform 0.2s;
+    }
+    .admin-order-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+    .admin-order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #f1f5f9;
+    }
+    .admin-order-id { font-weight: 800; font-size: 1.15rem; color: var(--text-dark); }
+    .admin-order-date { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+    
+    .admin-order-details { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .customer-info h6, .order-items h6 { font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+    .customer-info p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 5px; font-weight: 500; }
+    
+    .order-item-mini { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 600; color: #444; font-size: 0.9rem; }
+    .order-item-mini img { width: 30px; height: 30px; object-fit: contain; }
+
+    .status-badge { padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; }
+    .status-pending { background: #fff7ed; color: #9a3412; }
+    .status-delivered { background: #f0fdf4; color: #166534; }
+
+    .admin-order-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #f1f5f9; }
+    .order-total { font-weight: 800; font-size: 1.2rem; color: var(--text-dark); }
+
+    @media (max-width: 992px) {
+        .admin-wrapper { flex-direction: column; }
+        .admin-sidebar { width: 100%; border-radius: 20px 20px 0 0; padding: 15px 0; }
+        .sidebar-link { padding: 10px 20px; }
+        .admin-content { border-radius: 0 0 20px 20px; }
+        .admin-order-details { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="px-4 mb-4">
+            <h4 class="fw-bold mb-0">Admin Panel</h4>
+            <small class="opacity-50">Manage your store</small>
+        </div>
+        <a href="/admin-dashboard/" class="sidebar-link">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="/admin-products/" class="sidebar-link">
+            <i class="fas fa-capsules"></i> Products
+        </a>
+        <a href="/admin-orders/" class="sidebar-link active">
+            <i class="fas fa-shopping-cart"></i> Orders
+        </a>
+        <a href="/admin/" class="sidebar-link">
+            <i class="fas fa-user-shield"></i> Django Admin
+        </a>
+        <a href="/" class="sidebar-link mt-auto">
+            <i class="fas fa-external-link-alt"></i> View Store
+        </a>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content">
+        <h2 class="fw-bold mb-4">Orders Management</h2>
+
+        <div class="admin-orders-list">
+            {% for order in orders %}
+            <div class="admin-order-card">
+                <div class="admin-order-header">
+                    <div>
+                        <div class="admin-order-id">Order #{{ order.id }}</div>
+                        <div class="admin-order-date">{{ order.created_at|date:"F d, Y • H:i" }}</div>
+                    </div>
+                    <span class="status-badge status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                
+                <div class="admin-order-details">
+                    <div class="customer-info">
+                        <h6>Customer Info</h6>
+                        <p><i class="fas fa-user me-2"></i> {{ order.user.username }}</p>
+                        <p><i class="fas fa-envelope me-2"></i> {{ order.user.email }}</p>
+                        <p><i class="fas fa-phone me-2"></i> {{ order.user.phone }}</p>
+                        <p><i class="fas fa-map-marker-alt me-2"></i> {{ order.user.address }}</p>
+                    </div>
+                    <div class="order-items">
+                        <h6>Order Items</h6>
+                        {% for item in order.items.all %}
+                        <div class="order-item-mini">
+                            <img src="{{ item.medicine.image.url }}" alt="{{ item.medicine.name }}">
+                            {{ item.quantity }} x {{ item.medicine.name }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="admin-order-actions">
+                    <div class="order-total">
+                        Total Amount: <span class="text-success">Rs. {{ order.total_price }}</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/admin/orders/order/{{ order.id }}/change/" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="fas fa-edit me-1"></i> Edit Status
+                        </a>
+                        <a href="https://wa.me/91{{ order.user.phone }}" class="btn btn-sm btn-success rounded-pill px-3">
+                            <i class="fab fa-whatsapp me-1"></i> Contact
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                <p class="text-muted fw-bold">No orders found</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --secondary-green: #388e3c;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-bg: #ffffff;
+        --card-border: #f0f0f0;
+        --card-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    body {
+        background-color: #fdfdfd;
+    }
+
+    /* Header */
+    .checkout-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 2.5rem;
+        padding-top: 1rem;
+    }
+    .checkout-header .back-btn {
+        color: var(--text-dark);
+        text-decoration: none;
+        font-size: 1.2rem;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        box-shadow: var(--card-shadow);
+    }
+    .checkout-header h4 {
+        margin-bottom: 0;
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+
+    /* Layout Sections */
+    .section-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .section-title i {
+        color: var(--primary-green);
+    }
+
+    /* Checkout Card */
+    .checkout-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        height: 100%;
+    }
+
+    /* Form Styling */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid #eee;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        background-color: #fcfcfc;
+        transition: all 0.2s;
+    }
+    .form-control:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+        background-color: white;
+    }
+
+    /* Order Summary List */
+    .summary-item {
+        display: flex;
+        gap: 15px;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f9f9f9;
+    }
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+    .summary-img-wrap {
+        width: 60px;
+        height: 60px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .summary-img-wrap img {
+        max-width: 80%;
+        max-height: 80%;
+        object-fit: contain;
+    }
+    .summary-details {
+        flex-grow: 1;
+    }
+    .summary-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--text-dark);
+        margin-bottom: 2px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .summary-qty-price {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+    .summary-price-total {
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    /* Totals Row */
+    .totals-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+    .totals-row.grand-total {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 2px dashed #eee;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+    .text-green {
+        color: var(--primary-green);
+    }
+
+    /* Payment Methods */
+    .payment-option {
+        border: 1px solid #eee;
+        border-radius: 16px;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .payment-option.active {
+        border-color: var(--primary-green);
+        background-color: #f1f8f1;
+    }
+    .payment-option input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--primary-green);
+    }
+    .payment-label {
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    /* Place Order Button */
+    .place-order-btn {
+        background: linear-gradient(135deg, #4CAF50, #388e3c);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        padding: 16px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-top: 1.5rem;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        transition: all 0.2s;
+    }
+    .place-order-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        color: white;
+    }
+
+    @media (max-width: 992px) {
+        .checkout-card {
+            margin-bottom: 2rem;
+        }
+    }
+</style>
+
+<div class="container py-2 mb-5">
+    <!-- Header -->
+    <div class="checkout-header">
+        <a href="javascript:history.back()" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <h4>Checkout</h4>
+    </div>
+
+    <form method="POST" action="/checkout/" id="checkout-form">
+        {% csrf_token %}
+        <div class="row">
+            <!-- Left: Shipping & Payment -->
+            <div class="col-lg-7">
+                <div class="checkout-card">
+                    <div class="section-title">
+                        <i class="fas fa-truck"></i> Shipping Information
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="full_name" placeholder="John Doe" required value="{{ request.user.first_name }} {{ request.user.last_name }}">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="phone" placeholder="+91 00000 00000" required value="{{ request.user.phone }}">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Pincode</label>
+                            <input type="text" class="form-control" name="pincode" placeholder="144402" required>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <label class="form-label">Complete Address</label>
+                            <textarea class="form-control" name="address" rows="3" placeholder="Apartment, Street, Area..." required>{{ request.user.address }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-title mt-4">
+                        <i class="fas fa-credit-card"></i> Payment Method
+                    </div>
+                    
+                    <div class="payment-option active">
+                        <input type="radio" name="payment_method" value="cod" checked>
+                        <div class="payment-label">Cash on Delivery</div>
+                        <i class="fas fa-money-bill-wave ms-auto text-muted"></i>
+                    </div>
+                    
+                    <div class="payment-option opacity-50">
+                        <input type="radio" name="payment_method" value="card" disabled>
+                        <div class="payment-label">Card / UPI (Coming Soon)</div>
+                        <i class="fas fa-credit-card ms-auto text-muted"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="col-lg-5">
+                <div class="checkout-card">
+                    <div class="section-title">
+                        <i class="fas fa-shopping-basket"></i> Order Summary
+                    </div>
+
+                    <div class="summary-list mb-4">
+                        {% for medicine in medicines %}
+                        <div class="summary-item">
+                            <div class="summary-img-wrap">
+                                <img src="{{ medicine.image.url }}" alt="{{ medicine.name }}">
+                            </div>
+                            <div class="summary-details">
+                                <div class="summary-name">{{ medicine.name }}</div>
+                                <div class="summary-qty-price">
+                                    {{ medicine.quantity }} x Rs.{{ medicine.discount_price }}
+                                </div>
+                            </div>
+                            <div class="summary-price-total">
+                                Rs.{{ medicine.total_price }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="totals-section">
+                        <div class="totals-row">
+                            <span>Subtotal</span>
+                            <span>Rs.{{ total }}</span>
+                        </div>
+                        <div class="totals-row">
+                            <span>Delivery Fee</span>
+                            <span class="text-green">FREE</span>
+                        </div>
+                        <div class="totals-row grand-total">
+                            <span>Total Amount</span>
+                            <span>Rs.{{ total }}</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="place-order-btn">
+                        Place Order <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                    
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="fas fa-shield-alt me-1"></i> Secure Checkout Guaranteed</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Simple UI interaction for payment methods
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.addEventListener('click', function() {
+            if (!this.classList.contains('opacity-50')) {
+                document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                this.querySelector('input').checked = true;
+            }
+        });
+    });
+
+    // Handle WhatsApp Redirection on Place Order
+    document.getElementById('checkout-form').addEventListener('submit', function(e) {
+        // Collect form data
+        const fullName = this.querySelector('[name="full_name"]').value;
+        const phone = this.querySelector('[name="phone"]').value;
+        const pincode = this.querySelector('[name="pincode"]').value;
+        const address = this.querySelector('[name="address"]').value;
+        const paymentMethod = this.querySelector('[name="payment_method"]:checked').parentElement.querySelector('.payment-label').innerText;
+
+        // Collect order items from the template
+        let itemsText = "";
+        {% for medicine in medicines %}
+        itemsText += `- {{ medicine.name }} ({{ medicine.quantity }} x Rs.{{ medicine.discount_price }}) = Rs.{{ medicine.total_price }}\n`;
+        {% endfor %}
+
+        const totalAmount = "Rs.{{ total }}";
+
+        // Construct WhatsApp Message
+        const message = `*NEW ORDER PLACED*\n\n` +
+                        `*Customer Details:*\n` +
+                        `- Name: ${fullName}\n` +
+                        `- Phone: ${phone}\n` +
+                        `- Address: ${address}, ${pincode}\n\n` +
+                        `*Order Summary:*\n` +
+                        `${itemsText}\n` +
+                        `*Total Amount: ${totalAmount}*\n` +
+                        `*Payment Method:* ${paymentMethod}\n\n` +
+                        `Thank you!`;
+
+        const whatsappUrl = `https://wa.me/916261798347?text=${encodeURIComponent(message)}`;
+
+        // Open WhatsApp in a new tab
+        window.open(whatsappUrl, '_blank');
+
+        // Allow the form to submit to the backend (order history)
+    });
+</script>
+
+{% endblock %}

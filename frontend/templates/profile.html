@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --secondary-green: #a5d6a7;
+        --bg-light: #fdfdfd;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        --btn-bg: #f0f0f0;
+    }
+
+    body {
+        background-color: #fff;
+    }
+
+    /* Profile Header */
+    .profile-header {
+        background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+        border-radius: 0 0 40px 40px;
+        padding: 40px 20px 30px;
+        text-align: center;
+        color: white;
+        position: relative;
+        margin-bottom: 30px;
+    }
+    
+    .settings-btn {
+        position: absolute;
+        top: 25px;
+        right: 25px;
+        color: white;
+        font-size: 1.25rem;
+        background: rgba(255, 255, 255, 0.2);
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        text-decoration: none;
+        transition: transform 0.3s;
+    }
+    .settings-btn:hover {
+        transform: rotate(45deg);
+        color: white;
+    }
+
+    .profile-img-container {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .profile-img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-name {
+        font-weight: 800;
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+    }
+    .profile-email {
+        font-size: 0.95rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    /* Stat Cards */
+    .stat-cards-container {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 0 15px;
+    }
+    .stat-card {
+        flex: 1;
+        background: var(--btn-bg);
+        border-radius: 20px;
+        padding: 25px 15px;
+        text-align: center;
+        text-decoration: none;
+        color: var(--text-dark);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--card-shadow);
+        color: var(--text-dark);
+    }
+    .stat-number {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+    .stat-icon {
+        display: block;
+        font-size: 2.2rem;
+        color: #555;
+        margin-bottom: 5px;
+    }
+    .stat-label {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #444;
+    }
+
+    /* Action Grid */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 0 15px 40px;
+    }
+    .action-pill {
+        background: var(--btn-bg);
+        border-radius: 30px;
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--text-dark);
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    .action-pill:hover {
+        background: #e5e5e5;
+        color: var(--text-dark);
+        transform: scale(1.02);
+    }
+    .action-pill i {
+        font-size: 1.1rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    @media (max-width: 576px) {
+        .action-grid {
+            grid-template-columns: 1fr;
+        }
+        .profile-header {
+            padding-top: 30px;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="profile-header">
+        <a href="#" class="settings-btn"><i class="fas fa-cog"></i></a>
+        
+        <div class="profile-img-container">
+            <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username }}&background=white&color=4CAF50&size=128" alt="Profile">
+        </div>
+        
+        <h2 class="profile-name">{{ user.get_full_name|default:user.username|title }}</h2>
+        <p class="profile-email">{{ user.email|default:"No email provided" }}</p>
+    </div>
+
+    <div class="container" style="max-width: 800px;">
+        {% if messages %}
+        <div class="alert alert-success border-0 rounded-4 mb-4 text-center">
+            {% for message in messages %}
+            {{ message }}
+            {% endfor %}
+        </div>
+        {% endif %}
+        <!-- Stat Cards -->
+        <div class="stat-cards-container">
+            <div class="stat-card">
+                <span class="stat-number">234</span>
+                <span class="stat-label">Point Score</span>
+            </div>
+            <a href="/order-history/" class="stat-card">
+                <span class="stat-icon"><i class="fas fa-file-invoice"></i></span>
+                <span class="stat-label">Order History</span>
+            </a>
+        </div>
+
+        <!-- Action Grid -->
+        <div class="action-grid">
+            <a href="/personal-info/" class="action-pill">
+                <i class="fas fa-user"></i>
+                <span>Personal Information</span>
+            </a>
+            <a href="/cart/" class="action-pill">
+                <i class="fas fa-shopping-cart"></i>
+                <span>View Cart</span>
+            </a>
+            <a href="/order-history/" class="action-pill">
+                <i class="fas fa-history"></i>
+                <span>Appointment History</span>
+            </a>
+            <a href="#" class="action-pill">
+                <i class="fas fa-question-circle"></i>
+                <span>Help</span>
+            </a>
+            <a href="#" class="action-pill">
+                <i class="fas fa-link"></i>
+                <span>Contact Us</span>
+            </a>
+            {% if user.is_superuser %}
+            <a href="/admin-dashboard/" class="action-pill" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba;">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin Panel</span>
+            </a>
+            {% endif %}
+            <a href="/signup/" class="action-pill">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Sign Out</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

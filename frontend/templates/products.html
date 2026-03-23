@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --bg-light: #fdfdfd;
+        --card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    body {
+        background-color: var(--bg-light);
+    }
+
+    /* Header */
+    .products-top-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        padding-top: 1rem;
+    }
+    .back-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        box-shadow: var(--card-shadow);
+        color: var(--text-dark);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .back-btn:hover {
+        transform: translateX(-3px);
+        color: var(--primary-green);
+    }
+    .page-title {
+        font-weight: 800;
+        font-size: 1.25rem;
+        margin-bottom: 0;
+    }
+
+    /* Search Section */
+    .search-section {
+        margin-bottom: 2rem;
+    }
+    .search-bar {
+        background: white;
+        border-radius: 16px;
+        padding: 8px 15px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #eee;
+        display: flex;
+        align-items: center;
+    }
+    .search-bar input {
+        border: none;
+        padding: 8px;
+        flex-grow: 1;
+        outline: none;
+        font-weight: 500;
+    }
+    .search-bar i {
+        color: var(--text-muted);
+        margin-right: 10px;
+    }
+
+    /* Filter & Sort */
+    .action-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 2rem;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+    .btn-action {
+        background: white;
+        border: 1px solid #eee;
+        padding: 8px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        box-shadow: var(--card-shadow);
+        transition: all 0.2s;
+    }
+    .btn-action:hover {
+        border-color: var(--primary-green);
+        color: var(--primary-green);
+    }
+
+    .results-count {
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    body.has-cart-bar {
+        padding-bottom: 150px; /* Enough space to clear the floating bar */
+    }
+
+    @media (max-width: 576px) {
+        body.has-cart-bar {
+            padding-bottom: 180px; /* More space on mobile if needed */
+        }
+    }
+
+    /* Floating Cart Bar */
+    .floating-cart-bar {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 800px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        padding: 15px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 1000;
+        transition: all 0.3s ease-in-out;
+        opacity: 0;
+        visibility: hidden;
+        border: 1px solid rgba(76, 175, 80, 0.1);
+    }
+    .floating-cart-bar.active {
+        opacity: 1;
+        visibility: visible;
+        bottom: 30px;
+    }
+    .cart-bar-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .cart-bar-total-label {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        margin-bottom: 2px;
+    }
+    .cart-bar-subtext {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .cart-bar-price-wrap {
+        text-align: right;
+        margin-right: 20px;
+    }
+    .cart-bar-price {
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--text-dark);
+        display: block;
+    }
+    .cart-bar-shipping {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .btn-proceed {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 12px 25px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        transition: all 0.2s;
+    }
+    .btn-proceed:hover {
+        background: #388e3c;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 576px) {
+        .floating-cart-bar {
+            width: 95%;
+            padding: 12px 15px;
+        }
+        .cart-bar-price { font-size: 1.1rem; }
+        .btn-proceed { padding: 10px 15px; font-size: 0.9rem; }
+    }
+</style>
+
+{% load cart_extras %}
+
+<!-- Floating Cart Bar -->
+<div id="floating-cart-bar" class="floating-cart-bar {% if cart|length > 0 %}active{% endif %}">
+    <div class="cart-bar-info">
+        <span class="cart-bar-total-label">Total:</span>
+        <div class="cart-bar-subtext">
+            <span class="points-text">Order and get <span id="cart-points">{{ cart|get_cart_points }}</span> points</span>
+            <span style="color: var(--primary-green);"><i class="fas fa-check-circle"></i> Free Shipping</span>
+        </div>
+    </div>
+    
+    <div class="d-flex align-items-center">
+        <div class="cart-bar-price-wrap">
+            <span class="cart-bar-price">Rs. <span id="cart-total-price">{{ cart|get_cart_total_price|floatformat:2 }}</span></span>
+            <span class="cart-bar-shipping">Free Shipping</span>
+        </div>
+        <a href="/checkout/" class="btn-proceed">
+            <i class="fas fa-shopping-cart"></i> Proceed to Checkout
+        </a>
+    </div>
+</div>
+
+<div class="container py-2">
+    <!-- Top Header -->
+    <div class="products-top-header">
+        <a href="javascript:history.back()" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <h1 class="page-title">All Products</h1>
+        <div style="width: 40px;"></div> <!-- Spacer for centering title -->
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+        <form action="/products/" method="GET" class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" name="q" placeholder="Search for medicines..." value="{{ query|default:'' }}">
+            {% if category_id %}
+            <input type="hidden" name="category" value="{{ category_id }}">
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Filter & Sort Buttons -->
+    <div class="action-row">
+        <button class="btn-action">
+            <i class="fas fa-sliders-h"></i> Filter
+        </button>
+        <button class="btn-action">
+            <i class="fas fa-sort-amount-down"></i> Sort
+        </button>
+        {% if query or category_id %}
+        <a href="/products/" class="btn-action" style="color: #dc3545; border-color: #ffc9ce;">
+            <i class="fas fa-times"></i> Clear
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Results Header -->
+    <div class="results-count">
+        {% if medicines %}
+            Showing {{ medicines.count }} product{{ medicines.count|pluralize }}
+        {% else %}
+            No products found
+        {% endif %}
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row g-4">
+        {% include "includes/medicine_card.html" with medicines=medicines %}
+    </div>
+
+    {% if not medicines %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-4x text-muted mb-4"></i>
+        <h4 class="text-muted">We couldn't find what you're looking for</h4>
+        <p class="text-muted">Try different keywords or check back later</p>
+        <a href="/products/" class="btn btn-success rounded-pill px-4 py-2 mt-3">Browse all products</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

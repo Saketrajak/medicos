@@ -1,0 +1,662 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Global refined variables */
+    :root {
+        --primary-green: #4CAF50;
+        --secondary-green: #388e3c;
+        --bg-light: #f8f9fa;
+        --text-dark: #212529;
+        --text-muted: #6c757d;
+        --card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        --card-hover-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    body {
+        background-color: #fdfdfd;
+        color: var(--text-dark);
+    }
+
+    /* Header */
+    .top-header {
+        padding: 1.25rem 0;
+        background-color: transparent;
+        border: none;
+    }
+    .location-text {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .header-icons .icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--card-shadow);
+        transition: all 0.2s;
+        text-decoration: none;
+        color: var(--text-dark);
+    }
+    .header-icons .icon-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--card-hover-shadow);
+    }
+
+    /* Search Bar */
+    .search-container {
+        position: relative;
+        max-width: 700px;
+        margin: 0 auto 2.5rem;
+    }
+    .search-bar {
+        border-radius: 16px;
+        border: 1px solid #eee;
+        background-color: white;
+        box-shadow: var(--card-shadow);
+        padding: 8px;
+        transition: all 0.3s;
+    }
+    .search-bar:focus-within {
+        box-shadow: var(--card-hover-shadow);
+        border-color: var(--primary-green);
+    }
+    .search-bar .form-control {
+        border: none;
+        background: transparent;
+        font-size: 1.05rem;
+        padding-left: 15px;
+    }
+    .search-bar .form-control:focus {
+        box-shadow: none;
+    }
+    .search-bar .input-group-text {
+        background: var(--primary-green);
+        border: none;
+        color: white;
+        border-radius: 12px;
+        padding: 0 18px;
+        cursor: pointer;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: none;
+    }
+    .hero-banner .card-img {
+        object-fit: cover;
+        height: 350px;
+        filter: brightness(0.85);
+    }
+    .hero-banner .card-img-overlay {
+        background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .hero-banner .card-title {
+        font-weight: 800;
+        font-size: 2.5rem;
+        max-width: 550px;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+    }
+    .hero-banner .card-text {
+        max-width: 480px;
+        font-size: 1.15rem;
+        color: #f8f9fa;
+        margin-bottom: 1.5rem;
+    }
+    .hero-banner ul {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 2rem;
+    }
+    .hero-banner ul li {
+        margin-bottom: 0.75rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+    }
+    .hero-banner ul li i {
+        color: var(--primary-green);
+        font-size: 1.1rem;
+    }
+    .hero-banner .btn-order {
+        border-radius: 14px;
+        padding: 12px 30px;
+        font-weight: 700;
+        background-color: var(--primary-green);
+        border: none;
+        width: fit-content;
+        transition: all 0.2s;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    }
+    .hero-banner .btn-order:hover {
+        background-color: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin: 3rem 0;
+        padding-bottom: 0.5rem;
+        overflow-x: auto;
+    }
+    .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        min-width: 110px;
+        text-decoration: none;
+        color: var(--text-dark);
+        transition: all 0.2s;
+    }
+    .action-btn .icon-wrapper {
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: #495057;
+        box-shadow: var(--card-shadow);
+        transition: all 0.2s;
+        border: 1px solid #f1f1f1;
+    }
+    .action-btn:hover .icon-wrapper {
+        transform: translateY(-5px);
+        box-shadow: var(--card-hover-shadow);
+        border-color: var(--primary-green);
+        color: var(--primary-green);
+    }
+    .action-btn.primary .icon-wrapper {
+        background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+        color: white;
+        border: none;
+    }
+    .action-btn span {
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    /* Header Logo */
+    .brand-logo {
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: #1a1a1a;
+        letter-spacing: -0.5px;
+    }
+    .brand-logo span {
+        color: var(--primary-green);
+    }
+
+    /* Action Buttons Design */
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 2rem 0;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+    .action-btn-new {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+    }
+    .action-btn-new.green {
+        background-color: var(--primary-green);
+        color: white;
+    }
+    .action-btn-new.grey {
+        background-color: #f0f0f0;
+        color: #444;
+        border-color: #e0e0e0;
+    }
+    .action-btn-new:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+    }
+    .view-all-link-new {
+        color: var(--primary-green);
+        font-weight: 700;
+        text-decoration: none;
+        margin-left: auto;
+        white-space: nowrap;
+    }
+
+    /* Category Header with Line */
+    .category-header-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 1.5rem;
+    }
+    .category-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .category-title-wrap i {
+        font-size: 1.2rem;
+        color: #333;
+    }
+    .category-title-wrap h4 {
+        margin-bottom: 0;
+        font-weight: 800;
+        color: #333;
+    }
+    .category-line {
+        flex-grow: 1;
+        height: 1px;
+        background-color: #e0e0e0;
+    }
+
+    .category-scroll {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 4px 4px 1.5rem;
+    }
+    .category-item {
+        background-color: white;
+        border: 1px solid #eee;
+        border-radius: 14px;
+        padding: 12px 24px;
+        white-space: nowrap;
+        text-decoration: none;
+        color: var(--text-dark);
+        font-weight: 600;
+        box-shadow: var(--card-shadow);
+        transition: all 0.2s;
+    }
+    .category-item:hover {
+        background-color: var(--primary-green);
+        color: white;
+        border-color: var(--primary-green);
+        transform: translateY(-2px);
+    }
+
+    /* Product Cards */
+    .product-card {
+        border-radius: 20px;
+        border: 1px solid #f1f1f1;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--card-hover-shadow);
+    }
+    .product-image-wrapper {
+        background-color: #f8f9fa;
+        padding: 20px;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .product-image-wrapper img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        transition: transform 0.3s;
+    }
+    .product-card:hover .product-image-wrapper img {
+        transform: scale(1.08);
+    }
+    .product-info {
+        padding: 1.25rem;
+    }
+    .product-name {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: var(--text-dark);
+    }
+    .price-details .real-price {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: line-through;
+    }
+    .price-details .discount-price {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-green);
+    }
+    .add-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .product-card:hover .add-btn {
+        background-color: var(--primary-green);
+        color: white;
+    }
+
+    /* Pagination */
+    .pagination {
+        margin: 4rem 0;
+    }
+    .page-link {
+        border-radius: 12px !important;
+        margin: 0 4px;
+        border: 1px solid #eee;
+        color: var(--text-dark);
+        font-weight: 600;
+        padding: 10px 18px;
+        box-shadow: var(--card-shadow);
+    }
+    .page-item.active .page-link {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+    }
+    body.has-cart-bar {
+        padding-bottom: 150px; /* Enough space to clear the floating bar */
+    }
+
+    @media (max-width: 576px) {
+        body.has-cart-bar {
+            padding-bottom: 180px; /* More space on mobile if needed */
+        }
+    }
+
+    /* Floating Cart Bar */
+    .floating-cart-bar {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 800px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        padding: 15px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 1000;
+        transition: all 0.3s ease-in-out;
+        opacity: 0;
+        visibility: hidden;
+        border: 1px solid rgba(76, 175, 80, 0.1);
+    }
+    .floating-cart-bar.active {
+        opacity: 1;
+        visibility: visible;
+        bottom: 30px;
+    }
+    .cart-bar-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .cart-bar-total-label {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        margin-bottom: 2px;
+    }
+    .cart-bar-subtext {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .cart-bar-price-wrap {
+        text-align: right;
+        margin-right: 20px;
+    }
+    .cart-bar-price {
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--text-dark);
+        display: block;
+    }
+    .cart-bar-shipping {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .btn-proceed {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 12px 25px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        transition: all 0.2s;
+    }
+    .btn-proceed:hover {
+        background: var(--secondary-green);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 576px) {
+        .floating-cart-bar {
+            width: 95%;
+            padding: 12px 15px;
+        }
+        .cart-bar-price { font-size: 1.1rem; }
+        .btn-proceed { padding: 10px 15px; font-size: 0.9rem; }
+    }
+</style>
+
+{% load cart_extras %}
+
+<!-- Floating Cart Bar -->
+<div id="floating-cart-bar" class="floating-cart-bar {% if cart|length > 0 %}active{% endif %}">
+    <div class="cart-bar-info">
+        <span class="cart-bar-total-label">Total:</span>
+        <div class="cart-bar-subtext">
+            <span class="points-text">Order and get <span id="cart-points">{{ cart|get_cart_points }}</span> points</span>
+            <span style="color: var(--primary-green);"><i class="fas fa-check-circle"></i> Free Shipping</span>
+        </div>
+    </div>
+    
+    <div class="d-flex align-items-center">
+        <div class="cart-bar-price-wrap">
+            <span class="cart-bar-price">Rs. <span id="cart-total-price">{{ cart|get_cart_total_price|floatformat:2 }}</span></span>
+            <span class="cart-bar-shipping">Free Shipping</span>
+        </div>
+        <a href="/checkout/" class="btn-proceed">
+            <i class="fas fa-shopping-cart"></i> Proceed to Checkout
+        </a>
+    </div>
+</div>
+
+<div class="container py-2">
+    <!-- Top Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 top-header">
+        <div>
+            <h3 class="brand-logo mb-1">20<span>minutes</span></h3>
+            <div class="location-text">
+                <i class="fas fa-map-marker-alt"></i> HOME - Law Gate, Phagwara 144402
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-3 header-icons">
+            <a href="/cart/" class="icon-btn position-relative">
+                <i class="fas fa-shopping-cart"></i>
+                {% if request.session.cart|length > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; padding: 4px 6px; border: 2px solid white;">{{ request.session.cart|length }}</span>
+                {% endif %}
+            </a>
+            {% if user.is_authenticated %}
+            <a href="/profile/" class="icon-btn">
+                <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=4CAF50&color=fff" class="rounded-circle" width="30" alt="Profile">
+            </a>
+            {% else %}
+            <a href="/login/" class="icon-btn">
+                <i class="fas fa-user"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <a href="/products/" class="card hero-banner mb-5 border-0 text-decoration-none">
+        <img src="/media/medicines/banner.png" class="card-img" alt="Medicines Delivery" style="height: auto; filter: none;">
+        <div class="card-img-overlay d-flex align-items-center justify-content-center">
+            <!-- Overlay removed as the banner image already contains text and button -->
+        </div>
+    </a>
+
+    <!-- New Action Buttons Layout -->
+    <div class="action-buttons">
+        <a href="/appointment/" class="action-btn-new green">
+            <i class="fas fa-calendar-plus"></i>
+            <span>Book Appointment</span>
+        </a>
+        <a href="/upload-prescription/" class="action-btn-new grey">
+            <i class="fas fa-file-medical"></i>
+            <span>Upload Prescription</span>
+        </a>
+        <a href="/order-history/" class="action-btn-new grey">
+            <i class="fas fa-shipping-fast"></i>
+            <span>Track Order</span>
+        </a>
+        <a href="/products/?category=vitamins" class="action-btn-new grey">
+            <i class="fas fa-capsules"></i>
+            <span>Vitamins</span>
+        </a>
+        <a href="#" class="action-btn-new grey">
+            <i class="fas fa-th-large"></i>
+            <span>More</span>
+        </a>
+        <a href="/products/" class="view-all-link-new">View All</a>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <form action="/" method="GET" class="input-group search-bar">
+            <input type="text" name="q" class="form-control" placeholder="Search for medicines, vitamins..." value="{{ query|default:'' }}">
+            <button type="submit" class="input-group-text border-0"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+
+    <!-- Categories with Line -->
+    <div class="category-header-container">
+        <div class="category-title-wrap">
+            <i class="fas fa-th-large"></i>
+            <h4>Category</h4>
+        </div>
+        <div class="category-line"></div>
+    </div>
+
+    <div class="category-scroll mb-5">
+        <a href="/products/" class="category-item">All Products</a>
+        {% for category in categories %}
+        <a href="/products/?category={{ category.id }}" class="category-item">{{ category.name }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- All Products Section -->
+    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">
+            {% if query %}
+                Search results for "{{ query }}"
+            {% else %}
+                All Products
+            {% endif %}
+        </h4>
+        <a href="/products/" class="text-decoration-none fw-bold" style="color: var(--primary-green);">View All <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+
+    <div id="medicine-list" class="row g-4">
+        {% include "includes/medicine_card.html" with medicines=medicines %}
+    </div>
+
+    <!-- Infinite Scroll Loading Indicator -->
+    <div id="loading" class="text-center my-5 d-none">
+        <div class="spinner-border text-success" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <script>
+        let page = 1;
+        let empty_page = false;
+        let block_request = false;
+        const searchQuery = "{{ query|default:'' }}";
+
+        window.addEventListener('scroll', function() {
+            let margin = document.body.clientHeight - window.innerHeight - 200;
+            if (window.pageYOffset > margin && !empty_page && !block_request) {
+                block_request = true;
+                page += 1;
+                document.getElementById('loading').classList.remove('d-none');
+
+                let url = `?page=${page}`;
+                if (searchQuery) {
+                    url += `&q=${encodeURIComponent(searchQuery)}`;
+                }
+
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    if (html.trim() === '') {
+                        empty_page = true;
+                    } else {
+                        document.getElementById('medicine-list').insertAdjacentHTML('beforeend', html);
+                        block_request = false;
+                    }
+                    document.getElementById('loading').classList.add('d-none');
+                })
+                .catch(error => {
+                    console.error('Error loading more products:', error);
+                    document.getElementById('loading').classList.add('d-none');
+                });
+            }
+        });
+    </script>
+</div>
+{% endblock %}

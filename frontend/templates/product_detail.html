@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-bg: #ffffff;
+        --card-border: #f0f0f0;
+        --card-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    body {
+        background-color: #ffffff;
+    }
+
+    /* Header */
+    .detail-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 2rem;
+        padding-top: 1rem;
+    }
+    .detail-header .back-btn {
+        color: var(--text-dark);
+        text-decoration: none;
+        font-size: 1.2rem;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        box-shadow: var(--card-shadow);
+    }
+
+    /* Product Section */
+    .product-main {
+        display: flex;
+        gap: 4rem;
+        margin-bottom: 4rem;
+        padding: 0 1rem;
+    }
+
+    .product-image-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+    }
+    .product-image-container img {
+        max-width: 100%;
+        height: auto;
+        max-height: 400px;
+        object-fit: contain;
+    }
+
+    .product-info-container {
+        flex: 1.2;
+    }
+
+    .rating-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #ffc107;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-title {
+        font-weight: 800;
+        font-size: 2.2rem;
+        color: var(--text-dark);
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .info-heading {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        margin-bottom: 0.75rem;
+    }
+
+    .product-description {
+        color: #444;
+        line-height: 1.7;
+        margin-bottom: 2rem;
+        font-size: 1rem;
+    }
+
+    .price-label {
+        font-weight: 700;
+        color: #666;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .price-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 2rem;
+    }
+    .current-price {
+        font-weight: 800;
+        font-size: 2.4rem;
+        color: var(--text-dark);
+    }
+    .old-price {
+        font-size: 1.2rem;
+        color: #999;
+        text-decoration: line-through;
+    }
+
+    .add-to-cart-btn {
+        background-color: #000000;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        padding: 14px 60px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .add-to-cart-btn:hover {
+        background-color: #333;
+        color: white;
+        transform: scale(1.02);
+    }
+
+    /* Related Products Section */
+    .related-section {
+        border-top: 1px solid #eee;
+        padding-top: 2rem;
+        margin-top: 2rem;
+    }
+    .related-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    .related-header h4 {
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+    .show-more {
+        color: var(--primary-green);
+        font-weight: 700;
+        text-decoration: underline;
+    }
+
+    .related-grid {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+        scrollbar-width: none; /* Hide scrollbar Firefox */
+    }
+    .related-grid::-webkit-scrollbar {
+        display: none; /* Hide scrollbar Chrome/Safari */
+    }
+    .related-grid > .medicine-item {
+        flex: 0 0 240px; /* Fixed width for horizontal scroll */
+        max-width: 240px;
+    }
+
+    @media (max-width: 992px) {
+        .product-main {
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .product-title {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="container py-2">
+    <!-- Header -->
+    <div class="detail-header">
+        <a href="javascript:history.back()" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+    </div>
+
+    <!-- Main Product Content -->
+    <div class="product-main">
+        <div class="product-image-container">
+            <img src="{% if medicine.image %}{{ medicine.image.url }}{% else %}/static/images/no-image.png{% endif %}" alt="{{ medicine.name }}">
+        </div>
+
+        <div class="product-info-container">
+            <div class="rating-wrap">
+                <i class="fas fa-star"></i>
+                <span>4.75</span>
+            </div>
+            
+            <h1 class="product-title">{{ medicine.name }}</h1>
+
+            <div class="info-heading">Description</div>
+            <p class="product-description">
+                {{ medicine.description }}
+            </p>
+
+            <div class="price-label">Total Price</div>
+            <div class="price-wrap">
+                <span class="current-price">Rs.{{ medicine.discount_price }}</span>
+                <span class="old-price">Rs.{{ medicine.real_price }}</span>
+            </div>
+
+            <a href="/add-to-cart/{{ medicine.id }}/" class="add-to-cart-btn">
+                Add to Cart
+            </a>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="related-section">
+        <div class="related-header">
+            <h4>Product Details</h4>
+            <a href="/products/" class="show-more text-decoration-none">Show More</a>
+        </div>
+
+        <div class="related-grid">
+            {% include "includes/medicine_card.html" with medicines=related_medicines %}
+        </div>
+    </div>
+</div>
+{% endblock %}

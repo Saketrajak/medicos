@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --sidebar-bg: #1e293b;
+        --card-bg: #ffffff;
+        --text-dark: #0f172a;
+        --text-muted: #64748b;
+    }
+
+    body {
+        background-color: #f8fafc;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        min-height: 90vh;
+        margin-top: -1.5rem;
+    }
+
+    /* Sidebar */
+    .admin-sidebar {
+        width: 260px;
+        background: var(--sidebar-bg);
+        color: white;
+        padding: 30px 0;
+        border-radius: 20px 0 0 20px;
+    }
+    .sidebar-link {
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        border-left: 4px solid var(--primary-green);
+    }
+
+    /* Main Content */
+    .admin-content {
+        flex: 1;
+        padding: 40px;
+        background: white;
+        border-radius: 0 20px 20px 0;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid #f1f5f9;
+        border-radius: 24px;
+        padding: 40px;
+        max-width: 800px;
+        margin: 0 auto;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 12px 18px;
+        border: 1.5px solid #eee;
+        background-color: #fcfcfc;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-green);
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+    }
+
+    .submit-btn {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 15px 40px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.2s;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+        background: #388e3c;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .back-link {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 25px;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: var(--primary-green);
+    }
+</style>
+
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="px-4 mb-4">
+            <h4 class="fw-bold mb-0">Admin Panel</h4>
+            <small class="opacity-50">Manage your store</small>
+        </div>
+        <a href="/admin-dashboard/" class="sidebar-link">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="/admin-products/" class="sidebar-link active">
+            <i class="fas fa-capsules"></i> Products
+        </a>
+        <a href="/admin-orders/" class="sidebar-link">
+            <i class="fas fa-shopping-cart"></i> Orders
+        </a>
+        <a href="/admin/" class="sidebar-link">
+            <i class="fas fa-user-shield"></i> Django Admin
+        </a>
+        <a href="/" class="sidebar-link mt-auto">
+            <i class="fas fa-external-link-alt"></i> View Store
+        </a>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content">
+        <a href="/admin-products/" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Products
+        </a>
+        
+        <h2 class="fw-bold mb-4 text-center">Add New Product</h2>
+
+        <div class="form-card">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter medicine name" required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select" required>
+                            <option value="" disabled selected>Select Category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Stock Quantity</label>
+                        <input type="number" name="stock" class="form-control" placeholder="e.g. 100" required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Real Price (Rs.)</label>
+                        <input type="number" step="0.01" name="real_price" class="form-control" placeholder="0.00" required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Discount Price (Rs.)</label>
+                        <input type="number" step="0.01" name="discount_price" class="form-control" placeholder="0.00" required>
+                    </div>
+
+                    <div class="col-md-12 mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="Describe the medicine..." required></textarea>
+                    </div>
+
+                    <div class="col-md-12 mb-4">
+                        <label class="form-label">Product Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/*" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Save Product</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

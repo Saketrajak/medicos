@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-bg: #ffffff;
+        --card-border: #f0f0f0;
+        --card-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    body {
+        background-color: #fdfdfd;
+    }
+
+    /* Header */
+    .appointment-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 2.5rem;
+        padding-top: 1rem;
+    }
+    .appointment-header .back-btn {
+        color: var(--text-dark);
+        text-decoration: none;
+        font-size: 1.2rem;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        box-shadow: var(--card-shadow);
+    }
+    .appointment-header h4 {
+        margin-bottom: 0;
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+
+    /* Card Styling */
+    .booking-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .section-title i {
+        color: var(--primary-green);
+    }
+
+    /* Doctor Card */
+    .doctor-card {
+        border: 1px solid #eee;
+        border-radius: 16px;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 1rem;
+    }
+    .doctor-card:hover, .doctor-card.active {
+        border-color: var(--primary-green);
+        background-color: #f1f8f1;
+    }
+    .doctor-card img {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+    .doctor-info h6 {
+        margin-bottom: 2px;
+        font-weight: 700;
+    }
+    .doctor-info p {
+        margin-bottom: 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    /* Form Controls */
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid #eee;
+        padding: 12px 16px;
+        background-color: #fcfcfc;
+    }
+    .form-control:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+    }
+
+    /* Time Slots */
+    .time-slots {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+    }
+    .time-slot {
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 8px;
+        text-align: center;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .time-slot:hover, .time-slot.active {
+        background-color: var(--primary-green);
+        color: white;
+        border-color: var(--primary-green);
+    }
+
+    /* Submit Button */
+    .book-btn {
+        background: linear-gradient(135deg, #4CAF50, #388e3c);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        padding: 16px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-top: 1rem;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        transition: all 0.2s;
+    }
+    .book-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        color: white;
+    }
+</style>
+
+<div class="container py-2 mb-5">
+    <div class="appointment-header">
+        <a href="javascript:history.back()" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <h4>Book Appointment</h4>
+    </div>
+
+    <form method="POST" id="appointment-form">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="booking-card">
+                    <div class="section-title">
+                        <i class="fas fa-user-md"></i> Select Doctor
+                    </div>
+                    
+                    <div class="doctor-card active">
+                        <img src="https://ui-avatars.com/api/?name=Dr+Sharma&background=0D8ABC&color=fff" alt="Doctor">
+                        <div class="doctor-info">
+                            <h6>Dr. Rakesh Sharma</h6>
+                            <p>General Physician • 12 years experience</p>
+                        </div>
+                        <input type="radio" name="doctor" value="dr_sharma" checked class="d-none">
+                        <i class="fas fa-check-circle ms-auto text-success"></i>
+                    </div>
+
+                    <div class="doctor-card">
+                        <img src="https://ui-avatars.com/api/?name=Dr+Verma&background=4CAF50&color=fff" alt="Doctor">
+                        <div class="doctor-info">
+                            <h6>Dr. Sunita Verma</h6>
+                            <p>Pediatrician • 8 years experience</p>
+                        </div>
+                        <input type="radio" name="doctor" value="dr_verma" class="d-none">
+                        <i class="fas fa-check-circle ms-auto text-muted"></i>
+                    </div>
+
+                    <div class="section-title mt-4">
+                        <i class="fas fa-calendar-alt"></i> Appointment Details
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Preferred Date</label>
+                            <input type="date" class="form-control" name="date" required min="{{ today|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Consultation Type</label>
+                            <select class="form-control" name="type">
+                                <option value="clinic">Clinic Visit</option>
+                                <option value="video">Video Consultation</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="form-label">Available Time Slots</label>
+                    <div class="time-slots">
+                        <div class="time-slot active">09:00 AM</div>
+                        <div class="time-slot">10:30 AM</div>
+                        <div class="time-slot">12:00 PM</div>
+                        <div class="time-slot">02:30 PM</div>
+                        <div class="time-slot">04:00 PM</div>
+                        <div class="time-slot">05:30 PM</div>
+                    </div>
+                    <input type="hidden" name="time" id="selected-time" value="09:00 AM">
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="booking-card">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i> Patient Info
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" class="form-control" name="patient_name" placeholder="Enter name" required value="{{ request.user.first_name }} {{ request.user.last_name }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Patient Contact Number</label>
+                        <input type="text" class="form-control" name="contact_num" placeholder="Enter num" required value="{{ request.user.contact_num }} ">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Visit</label>
+                        <textarea class="form-control" name="reason" rows="3" placeholder="Briefly describe your symptoms..."></textarea>
+                    </div>
+
+                    <button type="submit" class="book-btn">
+                        Confirm Booking
+                    </button>
+                    
+                    <div class="text-center mt-3">
+                        <small class="text-muted">Instant confirmation via SMS & WhatsApp</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Doctor Selection
+    document.querySelectorAll('.doctor-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.doctor-card').forEach(c => {
+                c.classList.remove('active');
+                c.querySelector('i').className = 'fas fa-check-circle ms-auto text-muted';
+            });
+            this.classList.add('active');
+            this.querySelector('i').className = 'fas fa-check-circle ms-auto text-success';
+            this.querySelector('input[type="radio"]').checked = true;
+        });
+    });
+
+    // Time Slot Selection
+    document.querySelectorAll('.time-slot').forEach(slot => {
+        slot.addEventListener('click', function() {
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('selected-time').value = this.innerText;
+        });
+    });
+
+    // WhatsApp Notification on Booking
+    document.getElementById('appointment-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const doctor = document.querySelector('input[name="doctor"]:checked').parentElement.querySelector('h6').innerText;
+        const date = this.querySelector('[name="date"]').value;
+        const time = document.getElementById('selected-time').value;
+        const patient = this.querySelector('[name="patient_name"]').value;
+        const type = this.querySelector('[name="type"]').options[this.querySelector('[name="type"]').selectedIndex].text;
+
+        const message = `*NEW APPOINTMENT REQUEST*\n\n` +
+                        `*Patient:* ${patient}\n` +
+                        `*Doctor:* ${doctor}\n` +
+                        `*Date:* ${date}\n` +
+                        `*Time:* ${time}\n` +
+                        `*Type:* ${type}\n\n` +
+                        `Please confirm the booking.`;
+
+        const whatsappUrl = `https://wa.me/916261798347?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, '_blank');
+        
+        // You would typically submit the form here using this.submit() or AJAX
+        alert('Appointment request sent via WhatsApp!');
+    });
+</script>
+{% endblock %}

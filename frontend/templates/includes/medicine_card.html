@@ -1,0 +1,118 @@
+{% load cart_extras %}
+
+{% for medicine in medicines %}
+{% with quantity=cart|get_cart_quantity:medicine.id %}
+<div class="col-6 col-md-4 col-lg-3 col-xl-2 medicine-item" data-medicine-id="{{ medicine.id }}">
+    <div class="card product-card h-100 border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+        <a href="/product/{{ medicine.id }}/" class="product-image-wrapper text-decoration-none" style="background-color: #fff; padding: 15px; display: flex; align-items: center; justify-content: center; height: 140px;">
+            <img src="{% if medicine.image %}{{ medicine.image.url }}{% else %}/static/images/no-image.png{% endif %}" alt="{{ medicine.name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+        </a>
+        <div class="product-info p-3 d-flex flex-column" style="flex-grow: 1;">
+            <a href="/product/{{ medicine.id }}/" class="text-decoration-none">
+                <h6 class="product-name text-truncate-2 mb-2" style="font-weight: 700; color: #333; font-size: 0.9rem; min-height: 2.4rem; line-height: 1.2;">{{ medicine.name }}</h6>
+            </a>
+            
+            <div class="mt-auto">
+                <div class="d-flex justify-content-between align-items-end">
+                    <div class="price-details">
+                        <div class="real-price" style="font-size: 0.75rem; color: #999; text-decoration: line-through;">Rs.{{ medicine.real_price }}</div>
+                        <div class="discount-price" style="font-weight: 800; color: #1a1a1a; font-size: 1rem;">Rs.{{ medicine.discount_price }}</div>
+                    </div>
+
+                    <div class="cart-action-container">
+                        <!-- Add Button (Visible if quantity is 0) -->
+                        <button onclick="updateCart('{{ medicine.id }}', 'add')" class="btn-add-to-cart {% if quantity > 0 %}d-none{% endif %}" style="background-color: var(--primary-green); color: white; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: none; font-size: 1.2rem; transition: all 0.2s;">
+                            <i class="fas fa-plus"></i>
+                        </button>
+
+                        <!-- Quantity Selector (Visible if quantity > 0) -->
+                        <div class="quantity-selector {% if quantity == 0 %}d-none{% endif %}" style="background-color: var(--primary-green); color: white; border-radius: 10px; display: flex; align-items: center; padding: 4px 8px; gap: 10px;">
+                            <button onclick="updateCart('{{ medicine.id }}', 'decrease')" style="background: none; border: none; color: white; padding: 0; cursor: pointer; font-size: 0.9rem;"><i class="fas fa-minus"></i></button>
+                            <span class="qty-value" style="font-weight: 700; min-width: 15px; text-align: center;">{{ quantity }}</span>
+                            <button onclick="updateCart('{{ medicine.id }}', 'increase')" style="background: none; border: none; color: white; padding: 0; cursor: pointer; font-size: 0.9rem;"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endwith %}
+{% endfor %}
+
+<script>
+    if (typeof updateCart !== 'function') {
+        function updateCart(medicineId, action) {
+            let url = '';
+            if (action === 'add') url = `/add-to-cart/${medicineId}/`;
+            else if (action === 'increase') url = `/increase/${medicineId}/`;
+            else if (action === 'decrease') url = `/decrease/${medicineId}/`;
+
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update all cards with this medicine ID (in case duplicates exist)
+                    document.querySelectorAll(`.medicine-item[data-medicine-id="${medicineId}"]`).forEach(card => {
+                        const addBtn = card.querySelector('.btn-add-to-cart');
+                        const selector = card.querySelector('.quantity-selector');
+                        const qtySpan = card.querySelector('.qty-value');
+
+                        if (data.quantity > 0) {
+                            addBtn.classList.add('d-none');
+                            selector.classList.remove('d-none');
+                            qtySpan.innerText = data.quantity;
+                        } else {
+                            addBtn.classList.remove('d-none');
+                            selector.classList.add('d-none');
+                        }
+                    });
+
+                    // Update cart counter in header
+                    const cartBadge = document.querySelector('.header-icons .badge');
+                    if (cartBadge) {
+                        if (data.cart_total > 0) {
+                            cartBadge.innerText = data.cart_total;
+                            cartBadge.classList.remove('d-none');
+                        } else {
+                            cartBadge.classList.add('d-none');
+                        }
+                    } else if (data.cart_total > 0) {
+                        // If badge doesn't exist, reload to show it or create it
+                        location.reload(); 
+                    }
+
+                    // Update Floating Cart Bar
+                    const cartBar = document.getElementById('floating-cart-bar');
+                    if (cartBar) {
+                        if (data.cart_total > 0) {
+                            cartBar.classList.add('active');
+                            document.body.classList.add('has-cart-bar');
+                            const priceSpan = document.getElementById('cart-total-price');
+                            const pointsSpan = document.getElementById('cart-points');
+                            if (priceSpan) priceSpan.innerText = data.cart_price.toFixed(2);
+                            if (pointsSpan) pointsSpan.innerText = Math.floor(data.cart_price / 10);
+                        } else {
+                            cartBar.classList.remove('active');
+                            document.body.classList.remove('has-cart-bar');
+                        }
+                    }
+                }
+            })
+            .catch(error => console.error('Error updating cart:', error));
+        }
+
+        // Initialize has-cart-bar class if bar is already active
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartBar = document.getElementById('floating-cart-bar');
+            if (cartBar && cartBar.classList.contains('active')) {
+                document.body.classList.add('has-cart-bar');
+                // Also update initial total if possible - actually it's better to render it from backend initially
+            }
+        });
+    }
+</script>

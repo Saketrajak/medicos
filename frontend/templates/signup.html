@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --secondary-green: #388e3c;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    body {
+        background-color: #fdfdfd;
+    }
+
+    .signup-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .signup-container {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        max-width: 1000px;
+        width: 100%;
+        border: 1px solid rgba(76, 175, 80, 0.1);
+    }
+
+    .signup-form-side {
+        flex: 1;
+        padding: 50px;
+        background: white;
+    }
+
+    .signup-image-side {
+        flex: 1.2;
+        background: linear-gradient(135deg, #f1f8f1 0%, #e8f5e9 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .welcome-text {
+        font-weight: 800;
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: var(--text-dark);
+    }
+    .welcome-text span {
+        color: var(--primary-green);
+    }
+
+    .sub-text {
+        color: var(--text-muted);
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #444;
+        margin-bottom: 8px;
+    }
+
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .form-control-custom {
+        width: 100%;
+        padding: 12px 20px;
+        border-radius: 15px;
+        border: 1.5px solid #eee;
+        background: #fcfcfc;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+        background: white;
+        outline: none;
+    }
+
+    .signup-btn {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 16px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.15rem;
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.25);
+        transition: all 0.2s;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .signup-btn:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+    }
+
+    .login-text {
+        text-align: center;
+        margin-top: 25px;
+        font-weight: 600;
+        color: #666;
+    }
+
+    .login-text a {
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    @media (max-width: 992px) {
+        .signup-image-side {
+            display: none;
+        }
+    }
+</style>
+
+<div class="signup-wrapper">
+    <div class="signup-container">
+        <div class="signup-form-side">
+            <h1 class="welcome-text">Join <span>Ojas Vitlas</span></h1>
+            <p class="sub-text">Create an account to start ordering medicines</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control-custom" placeholder="John" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control-custom" placeholder="Doe" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control-custom" placeholder="johndoe123" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-control-custom" placeholder="john@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control-custom" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="signup-btn">Create Account</button>
+            </form>
+
+            <p class="login-text">Already have an account? <a href="/login/">Log In</a></p>
+        </div>
+
+        <div class="signup-image-side">
+            <img src="https://img.freepik.com/free-vector/health-professional-team-illustration_23-2148496452.jpg" style="max-width: 80%;" alt="Healthcare">
+        </div>
+    </div>
+</div>
+{% endblock %}

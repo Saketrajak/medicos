@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .info-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 2rem;
+        padding-top: 1rem;
+    }
+    .back-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        box-shadow: var(--card-shadow);
+        color: var(--text-dark);
+        text-decoration: none;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #f0f0f0;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-label {
+        font-weight: 700;
+        color: #444;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 1px solid #eee;
+        background: #fcfcfc;
+    }
+    .form-control:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.1);
+    }
+
+    .save-btn {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 14px;
+        width: 100%;
+        font-weight: 700;
+        margin-top: 1rem;
+        transition: opacity 0.2s;
+    }
+    .save-btn:hover {
+        opacity: 0.9;
+    }
+</style>
+
+<div class="container" style="max-width: 600px;">
+    <div class="info-header">
+        <a href="/profile/" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <h2 class="mb-0 fw-bold">Personal Information</h2>
+    </div>
+
+    <div class="info-card">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" name="full_name" value="{{ user.get_full_name }}" placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" name="email" value="{{ user.email }}" placeholder="Enter your email">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" name="phone" value="{{ user.phone }}" placeholder="Enter your phone number">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Delivery Address</label>
+                <textarea class="form-control" name="address" rows="3" placeholder="Enter your full address">{{ user.address }}</textarea>
+            </div>
+
+            <button type="submit" class="save-btn">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
